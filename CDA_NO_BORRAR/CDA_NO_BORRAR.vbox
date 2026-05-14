@@ -9,20 +9,8 @@
   <Machine uuid="{954067ca-8339-4467-8cfd-11c75cef08f1}" name="CDA_NO_BORRAR" OSType="Debian_64" snapshotFolder="Snapshots" lastStateChange="2026-05-14T22:43:24Z">
     <MediaRegistry>
       <HardDisks>
-        <HardDisk uuid="{64ac2ef1-d121-45b0-b176-15cc6c2f4551}" location="C:/Users/faubl/CDA2526/base_cda.vdi" format="VDI" type="MultiAttach">
-          <HardDisk uuid="{ffd215b8-a7b5-4154-b1d7-0868842b9561}" location="C:/Users/faubl/CDA2526/CLIENTE_cda/Snapshots/{ffd215b8-a7b5-4154-b1d7-0868842b9561}.vdi" format="VDI"/>
-          <HardDisk uuid="{24e2e12a-889d-418a-9293-b9cc1f80a15e}" location="C:/Users/faubl/CDA2526/BALANCEADOR_cda/Snapshots/{24e2e12a-889d-418a-9293-b9cc1f80a15e}.vdi" format="VDI"/>
-          <HardDisk uuid="{77a57886-2db5-483c-8057-80f26ef11b28}" location="C:/Users/faubl/CDA2526/APACHE1_cda/Snapshots/{77a57886-2db5-483c-8057-80f26ef11b28}.vdi" format="VDI"/>
-          <HardDisk uuid="{22c8c280-099c-4c8d-85fa-6cd772e67320}" location="C:/Users/faubl/CDA2526/APACHE2_cda/Snapshots/{22c8c280-099c-4c8d-85fa-6cd772e67320}.vdi" format="VDI"/>
-          <HardDisk uuid="{946526a8-cca2-4de0-acd7-27491440a7a1}" location="C:/Users/faubl/CDA2526/STORAGE_cda/Snapshots/{946526a8-cca2-4de0-acd7-27491440a7a1}.vdi" format="VDI"/>
-        </HardDisk>
-        <HardDisk uuid="{c5ea1961-95d4-463e-8e66-50bd56521a8c}" location="C:/Users/faubl/CDA2526/swap1GB.vdi" format="VDI" type="Immutable">
-          <HardDisk uuid="{7126c514-ccb4-48dd-bd8d-d18b618cfbad}" location="C:/Users/faubl/CDA2526/CLIENTE_cda/Snapshots/{7126c514-ccb4-48dd-bd8d-d18b618cfbad}.vdi" format="VDI" autoReset="true"/>
-          <HardDisk uuid="{a640621f-e2e1-46f8-bcac-a152b235766b}" location="C:/Users/faubl/CDA2526/BALANCEADOR_cda/Snapshots/{a640621f-e2e1-46f8-bcac-a152b235766b}.vdi" format="VDI" autoReset="true"/>
-          <HardDisk uuid="{beb94b0e-5f93-4380-8d0f-0bcb49a5c9ff}" location="C:/Users/faubl/CDA2526/APACHE1_cda/Snapshots/{beb94b0e-5f93-4380-8d0f-0bcb49a5c9ff}.vdi" format="VDI" autoReset="true"/>
-          <HardDisk uuid="{e9ea5a80-7b06-4b5d-8ff7-6c3af840b509}" location="C:/Users/faubl/CDA2526/APACHE2_cda/Snapshots/{e9ea5a80-7b06-4b5d-8ff7-6c3af840b509}.vdi" format="VDI" autoReset="true"/>
-          <HardDisk uuid="{53fc9e0e-363c-469b-be09-8698f7373370}" location="C:/Users/faubl/CDA2526/STORAGE_cda/Snapshots/{53fc9e0e-363c-469b-be09-8698f7373370}.vdi" format="VDI" autoReset="true"/>
-        </HardDisk>
+        <HardDisk uuid="{64ac2ef1-d121-45b0-b176-15cc6c2f4551}" location="C:/Users/faubl/CDA2526/base_cda.vdi" format="VDI" type="MultiAttach"/>
+        <HardDisk uuid="{c5ea1961-95d4-463e-8e66-50bd56521a8c}" location="C:/Users/faubl/CDA2526/swap1GB.vdi" format="VDI" type="Immutable"/>
       </HardDisks>
     </MediaRegistry>
     <Hardware>
