@@ -3,7 +3,7 @@
 # initiator.sh — iSCSI Initiator + OCFS2 pre-configuración
 # Parametrizado: $1 = "apache1" | "apache2" | "1" | "2"
 #
-# IMPORTANTE: Instala paquetes web y arranca o2cb, pero NO monta el disco.
+# IMPORTANTE: Instala paquetes y arranca o2cb, pero NO monta el disco.
 # El montaje ocurre en apache.sh / apache2.sh, una vez ambos nodos tengan
 # o2cb activo (necesario para quórum OCFS2 de 2 nodos).
 # =============================================================================
@@ -32,28 +32,25 @@ apt-get install -y -qq open-iscsi ocfs2-tools apache2 php libapache2-mod-php
 echo ">>> [$NODO] Configurando IQN del iniciador..."
 echo "InitiatorName=iqn.2025-01.es.uvigo:cda.$NODO" > /etc/iscsi/initiatorname.iscsi
 
-echo ">>> [$NODO] Configurando autenticación CHAP en iscsid.conf..."
-if ! grep -q "^node.session.auth.authmethod" /etc/iscsi/iscsid.conf; then
-    cat >> /etc/iscsi/iscsid.conf << 'EOF'
-
-# --- CHAP autoconfigurado por initiator.sh (CDA-11) ---
-node.session.auth.authmethod = CHAP
-node.session.auth.username = cda
-node.session.auth.password = cdapass
-EOF
-fi
-
 systemctl enable iscsid
 systemctl restart iscsid
 
 echo ">>> [$NODO] Descubriendo target iSCSI en $STORAGE_IP..."
 iscsiadm -m discovery -t sendtargets -p "$STORAGE_IP"
 
-echo ">>> [$NODO] Conectando al target $IQN..."
-iscsiadm -m node -T "$IQN" -p "$STORAGE_IP" -l || true
-
+# Configurar CHAP por nodo (más fiable que iscsid.conf en open-iscsi moderno)
+echo ">>> [$NODO] Configurando autenticación CHAP por nodo..."
 iscsiadm -m node -T "$IQN" -p "$STORAGE_IP" --op update \
-    -n node.startup -v automatic || true
+    -n node.session.auth.authmethod -v CHAP
+iscsiadm -m node -T "$IQN" -p "$STORAGE_IP" --op update \
+    -n node.session.auth.username -v cda
+iscsiadm -m node -T "$IQN" -p "$STORAGE_IP" --op update \
+    -n node.session.auth.password -v cdapass
+iscsiadm -m node -T "$IQN" -p "$STORAGE_IP" --op update \
+    -n node.startup -v automatic
+
+echo ">>> [$NODO] Conectando al target $IQN..."
+iscsiadm -m node -T "$IQN" -p "$STORAGE_IP" -l
 
 sleep 3
 udevadm settle
@@ -72,7 +69,7 @@ lsblk "$DISCO_ISCSI" || true
 echo ">>> [$NODO] Configurando clúster OCFS2 ($CLUSTER_NAME)..."
 mkdir -p /etc/ocfs2
 
-cat > /etc/ocfs2/cluster.conf << EOF
+cat > /etc/ocfs2/cluster.conf << CLUSTEREOF
 cluster:
     node_count = 2
     name = $CLUSTER_NAME
@@ -90,7 +87,7 @@ node:
     number = 1
     name = apache2
     cluster = $CLUSTER_NAME
-EOF
+CLUSTEREOF
 
 echo ">>> [$NODO] Habilitando o2cb en el arranque..."
 if grep -q '^O2CB_ENABLED=' /etc/default/o2cb 2>/dev/null; then
@@ -107,6 +104,10 @@ fi
 
 systemctl enable o2cb ocfs2
 systemctl restart o2cb
+sleep 2
+
+# Registrar el clúster explícitamente
+o2cb register-cluster "$CLUSTER_NAME" 2>/dev/null || true
 
 echo ">>> [$NODO] Estado del clúster o2cb:"
 o2cb list-clusters 2>/dev/null || true

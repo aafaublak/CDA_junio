@@ -24,6 +24,22 @@ else
     mkfs.ocfs2 --force -L webdata --cluster-name=webcluster -N 4 "$DISCO_ISCSI"
 fi
 
+# ---------------------------------------------------------------------------
+# Esperar quórum del clúster OCFS2 antes de montar
+# ---------------------------------------------------------------------------
+echo ">>> [apache1] Esperando quórum del clúster OCFS2 (máx 90s)..."
+_ocfs2_ok=0
+for _i in $(seq 1 18); do
+    if o2cb list-clusters 2>/dev/null | grep -q "webcluster"; then
+        echo "    Clúster webcluster registrado."
+        _ocfs2_ok=1
+        break
+    fi
+    echo "    Esperando o2cb... (intento $_i/18)"
+    sleep 5
+done
+[ "$_ocfs2_ok" = "1" ] || echo "WARNING: o2cb no registró el clúster a tiempo, intentando montar de todos modos..."
+
 echo ">>> [apache1] Montando $DISCO_ISCSI en $MOUNT_POINT..."
 mkdir -p "$MOUNT_POINT"
 
@@ -67,7 +83,7 @@ ls -lh "$MOUNT_POINT/"
 # VirtualHost de Apache apuntando al disco compartido
 # ---------------------------------------------------------------------------
 echo ">>> [apache1] Configurando VirtualHost de Apache..."
-cat > /etc/apache2/sites-available/webcluster.conf << 'APACHECONF'
+cat > /etc/apache2/sites-available/webcluster.conf << 'VHOSTEOF'
 <VirtualHost *:80>
     ServerName webcluster
     DocumentRoot /mnt/webdata
@@ -83,7 +99,7 @@ cat > /etc/apache2/sites-available/webcluster.conf << 'APACHECONF'
     ErrorLog  ${APACHE_LOG_DIR}/error_webcluster.log
     CustomLog ${APACHE_LOG_DIR}/access_webcluster.log combined
 </VirtualHost>
-APACHECONF
+VHOSTEOF
 
 a2dissite 000-default.conf 2>/dev/null || true
 a2ensite webcluster.conf
